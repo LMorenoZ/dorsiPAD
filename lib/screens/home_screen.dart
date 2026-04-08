@@ -1,0 +1,231 @@
+import 'package:flutter/material.dart';
+
+class HomeScreen extends StatefulWidget {
+  final String userName;
+  final String sessionName;
+
+  const HomeScreen({
+    super.key,
+    required this.userName,
+    required this.sessionName,
+  });
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final List<Map<String, dynamic>> _charts = [
+    {
+      'title': 'Distancia vs Tiempo',
+      'icon': Icons.show_chart,
+      'description': 'Rango de movimiento',
+      'route': '/chart',
+      'chartIndex': 0,
+    },
+    {
+      'title': 'Presión vs Tiempo',
+      'icon': Icons.trending_up,
+      'description': 'Evolución de presión',
+      'route': '/chart',
+      'chartIndex': 1,
+    },
+    {
+      'title': 'Presión vs Distancia',
+      'icon': Icons.scatter_plot,
+      'description': 'Relación fuerza-movimiento',
+      'route': '/chart',
+      'chartIndex': 2,
+    },
+    {
+      'title': 'Potencia vs Tiempo',
+      'icon': Icons.bolt,
+      'description': 'Output de energía',
+      'route': '/chart',
+      'chartIndex': 3,
+    },
+    {
+      'title': 'Trabajo Acumulado',
+      'icon': Icons.assessment,
+      'description': 'Fatiga acumulativa',
+      'route': '/chart',
+      'chartIndex': 4,
+    },
+    {
+      'title': 'Métricas Resumidas',
+      'icon': Icons.dashboard,
+      'description': 'Dashboard de KPIs',
+      'route': '/chart',
+      'chartIndex': 5,
+    },
+  ];
+
+  void _navigateToChart(int index) {
+    Navigator.of(context).pushNamed(
+      '/chart',
+      arguments: {
+        'chartIndex': index,
+        'userName': widget.userName,
+        'sessionName': widget.sessionName,
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('DorsiPAD'),
+        elevation: 0,
+        actions: [
+          PopupMenuButton(
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                child: const Text('Cargar archivo'),
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Funcionalidad en desarrollo'),
+                    ),
+                  );
+                },
+              ),
+              PopupMenuItem(
+                child: const Text('Historial'),
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Funcionalidad en desarrollo'),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Encabezado con saludo
+              Text(
+                '¡Hola, ${widget.userName}!',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF2D6A4F),
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Sesión: ${widget.sessionName}',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFF666666),
+                    ),
+              ),
+              const SizedBox(height: 32),
+
+              // Título de sección
+              Text(
+                'Gráficas Disponibles',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF333333),
+                    ),
+              ),
+              const SizedBox(height: 16),
+
+              // Grid de gráficas
+              GridView.builder(
+                physics: const NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1,
+                ),
+                itemCount: _charts.length,
+                itemBuilder: (context, index) {
+                  final chart = _charts[index];
+                  return ChartButton(
+                    title: chart['title'],
+                    description: chart['description'],
+                    icon: chart['icon'],
+                    onTap: () => _navigateToChart(index),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ChartButton extends StatelessWidget {
+  final String title;
+  final String description;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const ChartButton({
+    super.key,
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 1,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2D6A4F).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  color: const Color(0xFF2D6A4F),
+                  size: 28,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF333333),
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: const Color(0xFF999999),
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
