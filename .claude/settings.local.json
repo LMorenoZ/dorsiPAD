@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell.exe -Command ':*)",
+      "Bash(unzip -p LiloStick.xlsx xl/worksheets/sheet1.xml)",
+      "Bash(python3)",
+      "Bash(unzip -l archivos/LiloStick.xlsx)"
+    ]
+  }
+}
