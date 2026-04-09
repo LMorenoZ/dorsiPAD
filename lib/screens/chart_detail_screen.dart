@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dorsipad/models/measurement_data.dart';
 import 'package:dorsipad/services/data_loader.dart';
 import 'package:dorsipad/widgets/distance_time_chart.dart';
+import 'package:dorsipad/widgets/pressure_time_chart.dart';
 
 class ChartDetailScreen extends StatefulWidget {
   final int chartIndex;
@@ -153,7 +154,7 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
               const SizedBox(height: 24),
 
               // Estadísticas (solo para gráfica 0 con datos reales)
-              if (_currentIndex == 0 && _data != null)
+              if (_data != null && (_currentIndex == 0 || _currentIndex == 1))
                 _buildRealStatistics()
               else
                 _buildPlaceholderStatistics(),
@@ -231,6 +232,10 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       return DistanceTimeChart(data: _data!);
     }
 
+    if (_currentIndex == 1 && _data != null) {
+      return PressureTimeChart(data: _data!);
+    }
+
     return _buildPlaceholderChart();
   }
 
@@ -277,7 +282,10 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
   }
 
   Widget _buildRealStatistics() {
-    final distStats = _data!.getStatistics(_data!.distances);
+    final rows = _currentIndex == 0
+        ? _distanceStatRows()
+        : _forceStatRows();
+
     return Card(
       elevation: 1,
       child: Padding(
@@ -293,30 +301,48 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
                   ),
             ),
             const SizedBox(height: 16),
-            _buildStatisticRow(
-                'Máximo', '${distStats['max']!.toStringAsFixed(1)} mm'),
-            const SizedBox(height: 12),
-            _buildStatisticRow(
-                'Mínimo', '${distStats['min']!.toStringAsFixed(1)} mm'),
-            const SizedBox(height: 12),
-            _buildStatisticRow(
-                'Promedio', '${distStats['average']!.toStringAsFixed(1)} mm'),
-            const SizedBox(height: 12),
-            _buildStatisticRow('Desviación Estándar',
-                '${distStats['stdev']!.toStringAsFixed(2)} mm'),
-            const SizedBox(height: 12),
-            _buildStatisticRow('Rango de Movimiento (ROM)',
-                '${(distStats['max']! - distStats['min']!).toStringAsFixed(1)} mm'),
-            const SizedBox(height: 12),
-            _buildStatisticRow(
-                'Muestras', '${_data!.times.length}'),
-            const SizedBox(height: 12),
-            _buildStatisticRow('Tiempo total',
-                '${_data!.totalTime.toStringAsFixed(2)} s'),
+            ...rows,
           ],
         ),
       ),
     );
+  }
+
+  List<Widget> _distanceStatRows() {
+    final s = _data!.getStatistics(_data!.distances);
+    return [
+      _buildStatisticRow('Máximo', '${s['max']!.toStringAsFixed(1)} mm'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Mínimo', '${s['min']!.toStringAsFixed(1)} mm'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Promedio', '${s['average']!.toStringAsFixed(1)} mm'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Desv. estándar', '${s['stdev']!.toStringAsFixed(2)} mm'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('ROM', '${(s['max']! - s['min']!).toStringAsFixed(1)} mm'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Muestras', '${_data!.times.length}'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Tiempo total', '${_data!.totalTime.toStringAsFixed(2)} s'),
+    ];
+  }
+
+  List<Widget> _forceStatRows() {
+    final s = _data!.getStatistics(_data!.forces);
+    String fmt(double v) => '${v.toStringAsFixed(2)} N';
+    return [
+      _buildStatisticRow('Fuerza pico', fmt(s['max']!)),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Fuerza mínima', fmt(s['min']!)),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Fuerza promedio', fmt(s['average']!)),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Desv. estándar', fmt(s['stdev']!)),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Presión pico', '${_data!.maxPressure.toStringAsFixed(2)} psi'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Presión promedio', '${_data!.averagePressure.toStringAsFixed(2)} psi'),
+    ];
   }
 
   Widget _buildPlaceholderStatistics() {

@@ -136,8 +136,9 @@ class DistanceTimeChart extends StatelessWidget {
                   },
                 ),
               ),
-              minY: (stats['min']! - 10).floorToDouble(),
-              maxY: (stats['max']! + 10).ceilToDouble(),
+              // Alinear min/max al intervalo para evitar etiquetas solapadas
+              minY: (stats['min']! / 20).floor() * 20.0,
+              maxY: (stats['max']! / 20).ceil() * 20.0,
             ),
           ),
         ),

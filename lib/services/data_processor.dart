@@ -51,10 +51,12 @@ class DataProcessor {
     return result;
   }
 
-  /// Columna AP: Force (N) = Pressure * 6.89476 * 1000
-  /// Convertir presión a fuerza (Newton)
+  /// Columna AW: Force (N) = Presión (Pa) × Área del sensor
+  /// Presión (psi) × 6894.76 × área (0.000285 m²) = Fuerza (N)
+  /// El sensor tiene un área de aproximadamente 2.85 cm²
   List<double> get forces {
-    return pressures.map((p) => p * 6.89476 * 1000).toList();
+    const double sensorAreaM2 = 0.000285; // AV: área sensor ~2.85 cm²
+    return pressures.map((p) => p * 6894.76 * sensorAreaM2).toList();
   }
 
   /// Columna AV: (Velocidad normalizada para cálculos)
