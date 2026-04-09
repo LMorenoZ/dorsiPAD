@@ -3,6 +3,7 @@ import 'package:dorsipad/models/measurement_data.dart';
 import 'package:dorsipad/services/data_loader.dart';
 import 'package:dorsipad/widgets/distance_time_chart.dart';
 import 'package:dorsipad/widgets/pressure_time_chart.dart';
+import 'package:dorsipad/widgets/cumulative_distance_chart.dart';
 
 class ChartDetailScreen extends StatefulWidget {
   final int chartIndex;
@@ -34,16 +35,16 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       'xAxis': 'Tiempo (s)',
     },
     {
-      'title': 'Presión vs Tiempo',
-      'description': 'Evolución de la presión aplicada durante el ejercicio',
-      'yAxis': 'Presión (psi)',
+      'title': 'Fuerza vs Tiempo',
+      'description': 'Evolución de la fuerza aplicada durante el ejercicio',
+      'yAxis': 'Fuerza (N)',
       'xAxis': 'Tiempo (s)',
     },
     {
-      'title': 'Presión vs Distancia',
-      'description': 'Relación entre la presión aplicada y el desplazamiento',
-      'yAxis': 'Distancia (mm)',
-      'xAxis': 'Presión (psi)',
+      'title': 'Progreso (Distancia Acumulada)',
+      'description': 'Progreso total del movimiento acumulado a lo largo del tiempo',
+      'yAxis': 'Distancia Acumulada (m)',
+      'xAxis': 'Tiempo (s)',
     },
     {
       'title': 'Potencia vs Tiempo',
@@ -154,7 +155,7 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
               const SizedBox(height: 24),
 
               // Estadísticas (solo para gráfica 0 con datos reales)
-              if (_data != null && (_currentIndex == 0 || _currentIndex == 1))
+              if (_data != null && (_currentIndex == 0 || _currentIndex == 1 || _currentIndex == 2))
                 _buildRealStatistics()
               else
                 _buildPlaceholderStatistics(),
@@ -236,6 +237,10 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       return PressureTimeChart(data: _data!);
     }
 
+    if (_currentIndex == 2 && _data != null) {
+      return CumulativeDistanceChart(data: _data!);
+    }
+
     return _buildPlaceholderChart();
   }
 
@@ -284,7 +289,9 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
   Widget _buildRealStatistics() {
     final rows = _currentIndex == 0
         ? _distanceStatRows()
-        : _forceStatRows();
+        : _currentIndex == 1
+            ? _forceStatRows()
+            : _cumulativeDistanceStatRows();
 
     return Card(
       elevation: 1,
@@ -342,6 +349,30 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       _buildStatisticRow('Presión pico', '${_data!.maxPressure.toStringAsFixed(2)} psi'),
       const SizedBox(height: 12),
       _buildStatisticRow('Presión promedio', '${_data!.averagePressure.toStringAsFixed(2)} psi'),
+    ];
+  }
+
+  List<Widget> _cumulativeDistanceStatRows() {
+    // Calcular distancia acumulada
+    double cumSum = 0;
+    for (double distance in _data!.distances) {
+      cumSum += distance / 1000; // mm → m
+    }
+    final totalDistance = cumSum;
+    final avgProgressPerSecond = totalDistance / _data!.totalTime;
+
+    return [
+      _buildStatisticRow('Distancia total', '${totalDistance.toStringAsFixed(1)} m'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Progreso inicial', '${(_data!.distances.first / 1000).toStringAsFixed(2)} m'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Distancia final', '${(totalDistance).toStringAsFixed(2)} m'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Velocidad media', '${avgProgressPerSecond.toStringAsFixed(3)} m/s'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Tiempo total', '${_data!.totalTime.toStringAsFixed(2)} s'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Rango de movimiento', '${(_data!.rangeOfMotion).toStringAsFixed(1)} m'),
     ];
   }
 
