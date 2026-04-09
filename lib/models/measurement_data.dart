@@ -24,6 +24,7 @@ class MeasurementData {
   final List<double> pressures;   // Columna B: Pressure (psi)
   final List<double> distances;   // Columna C: Distance (mm)
   final List<double> angles;      // Columna W: Angle (degrees)
+  final List<double> rawPowers;   // Columna BC: Power (W) - datos reales del Excel
 
   // Procesador de datos (lazy initialization)
   late final DataProcessor _processor;
@@ -36,6 +37,7 @@ class MeasurementData {
     required this.pressures,
     required this.distances,
     required this.angles,
+    required this.rawPowers,
   }) {
     _processor = DataProcessor(
       times: times,

@@ -38,9 +38,9 @@ class _HomeScreenState extends State<HomeScreen> {
       'chartIndex': 2,
     },
     {
-      'title': 'Potencia vs Tiempo',
+      'title': 'Potencia',
       'icon': Icons.bolt,
-      'description': 'Output de energía',
+      'description': 'Potencia del movimiento',
       'route': '/chart',
       'chartIndex': 3,
     },

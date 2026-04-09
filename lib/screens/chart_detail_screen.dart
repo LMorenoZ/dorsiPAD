@@ -4,6 +4,7 @@ import 'package:dorsipad/services/data_loader.dart';
 import 'package:dorsipad/widgets/distance_time_chart.dart';
 import 'package:dorsipad/widgets/pressure_time_chart.dart';
 import 'package:dorsipad/widgets/stepped_vs_time_chart.dart';
+import 'package:dorsipad/widgets/power_time_chart.dart';
 
 class ChartDetailScreen extends StatefulWidget {
   final int chartIndex;
@@ -47,8 +48,8 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       'xAxis': 'Tiempo (s)',
     },
     {
-      'title': 'Potencia vs Tiempo',
-      'description': 'Potencia instantánea a lo largo del ejercicio',
+      'title': 'Potencia',
+      'description': 'Potencia instantánea durante el movimiento (Día 1)',
       'yAxis': 'Potencia (W)',
       'xAxis': 'Tiempo (s)',
     },
@@ -154,8 +155,8 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Estadísticas (solo para gráfica 0 con datos reales)
-              if (_data != null && (_currentIndex == 0 || _currentIndex == 1 || _currentIndex == 2))
+              // Estadísticas (gráficas 0, 1, 2, 3 con datos reales)
+              if (_data != null && (_currentIndex == 0 || _currentIndex == 1 || _currentIndex == 2 || _currentIndex == 3))
                 _buildRealStatistics()
               else
                 _buildPlaceholderStatistics(),
@@ -228,7 +229,7 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       );
     }
 
-    // Gráficas reales para índices 0, 1, 2; placeholders para el resto
+    // Gráficas reales para índices 0, 1, 2, 3; placeholders para el resto
     if (_currentIndex == 0 && _data != null) {
       return DistanceTimeChart(data: _data!);
     }
@@ -239,6 +240,10 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
 
     if (_currentIndex == 2 && _data != null) {
       return SteppedVsTimeChart(data: _data!);
+    }
+
+    if (_currentIndex == 3 && _data != null) {
+      return PowerTimeChart(data: _data!);
     }
 
     return _buildPlaceholderChart();
@@ -291,7 +296,9 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
         ? _distanceStatRows()
         : _currentIndex == 1
             ? _forceStatRows()
-            : _cumulativeDistanceStatRows();
+            : _currentIndex == 2
+                ? _cumulativeDistanceStatRows()
+                : _powerStatRows();
 
     return Card(
       elevation: 1,
@@ -376,6 +383,22 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       _buildStatisticRow('Ángulo promedio', '${avgAngle.toStringAsFixed(1)}°'),
       const SizedBox(height: 12),
       _buildStatisticRow('Rango de ángulo', '${(maxAngle - minAngle).toStringAsFixed(1)}°'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Tiempo total', '${_data!.totalTime.toStringAsFixed(2)} s'),
+    ];
+  }
+
+  List<Widget> _powerStatRows() {
+    final s = _data!.getStatistics(_data!.powers);
+    String fmt(double v) => '${v.toStringAsFixed(2)} W';
+    return [
+      _buildStatisticRow('Potencia pico', fmt(s['max']!)),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Potencia mínima', fmt(s['min']!)),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Potencia promedio', fmt(s['average']!)),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Desv. estándar', fmt(s['stdev']!)),
       const SizedBox(height: 12),
       _buildStatisticRow('Tiempo total', '${_data!.totalTime.toStringAsFixed(2)} s'),
     ];
