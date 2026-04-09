@@ -1,3 +1,5 @@
+import 'package:dorsipad/services/data_processor.dart';
+
 class Session {
   final String userName;
   final String sessionName;
@@ -10,14 +12,20 @@ class Session {
   });
 }
 
+/// Modelo de datos de medición
+/// Contiene datos crudos (Time, Pressure, Distance) y acceso a datos derivados
+/// mediante DataProcessor
 class MeasurementData {
   final String sessionName;
   final String userName;
   final DateTime timestamp;
 
-  final List<double> times;
-  final List<double> pressures;
-  final List<double> distances;
+  final List<double> times;       // Columna A: Time (s)
+  final List<double> pressures;   // Columna B: Pressure (psi)
+  final List<double> distances;   // Columna C: Distance (mm)
+
+  // Procesador de datos (lazy initialization)
+  late final DataProcessor _processor;
 
   MeasurementData({
     required this.sessionName,
@@ -26,88 +34,87 @@ class MeasurementData {
     required this.times,
     required this.pressures,
     required this.distances,
-  });
-
-  // Getters para datos derivados (se implementarán con las gráficas)
-  List<double> get velocities => _calculateVelocities();
-  List<double> get powers => _calculatePowers();
-  List<double> get works => _calculateWorks();
-  List<double> get cumulativeWorks => _calculateCumulativeWorks();
-
-  List<double> _calculateVelocities() {
-    List<double> result = [];
-    for (int i = 0; i < distances.length; i++) {
-      if (i == 0) {
-        result.add(0);
-      } else {
-        double timeChange = times[i] - times[i - 1];
-        if (timeChange > 0) {
-          result.add((distances[i] - distances[i - 1]) / timeChange);
-        } else {
-          result.add(0);
-        }
-      }
-    }
-    return result;
-  }
-
-  List<double> _calculatePowers() {
-    // Poder = Presión × Velocidad (simplificado)
-    List<double> vels = velocities;
-    List<double> result = [];
-    for (int i = 0; i < pressures.length; i++) {
-      result.add(pressures[i] * (vels[i].abs() + 1));
-    }
-    return result;
-  }
-
-  List<double> _calculateWorks() {
-    // Trabajo = Presión × Distancia (simplificado)
-    List<double> result = [];
-    for (int i = 0; i < pressures.length; i++) {
-      result.add(pressures[i] * distances[i] / 1000); // Normalizar
-    }
-    return result;
-  }
-
-  List<double> _calculateCumulativeWorks() {
-    List<double> works = this.works;
-    List<double> result = [];
-    double sum = 0;
-    for (double work in works) {
-      sum += work;
-      result.add(sum);
-    }
-    return result;
-  }
-
-  // Estadísticas
-  Map<String, double> getStatistics(List<double> data) {
-    if (data.isEmpty) {
-      return {
-        'max': 0.0,
-        'min': 0.0,
-        'average': 0.0,
-        'standardDeviation': 0.0,
-      };
-    }
-
-    double max = data.reduce((a, b) => a > b ? a : b);
-    double min = data.reduce((a, b) => a < b ? a : b);
-    double average = data.fold(0.0, (a, b) => a + b) / data.length;
-
-    double sumSquaredDiff = data.fold(
-      0.0,
-      (sum, val) => sum + ((val - average) * (val - average)),
+  }) {
+    _processor = DataProcessor(
+      times: times,
+      pressures: pressures,
+      distances: distances,
     );
-    double variance = sumSquaredDiff / data.length;
-    double standardDeviation = variance.isNaN ? 0.0 : variance.toDouble();
-
-    return {
-      'max': max,
-      'min': min,
-      'average': average,
-      'standardDeviation': standardDeviation,
-    };
   }
+
+  // ============================================================
+  // ACCESO A DATOS DERIVADOS
+  // ============================================================
+
+  /// Velocidad en m/s = ((Distance[i] - Distance[i-1]) / 1000) / (Time[i] - Time[i-1])
+  List<double> get velocities => _processor.velocities;
+
+  /// Distancia en metros = Distance / 1000
+  List<double> get distanceMeters => _processor.distanceMeters;
+
+  /// Fuerza en Newton = Pressure * 6.89476 * 1000
+  List<double> get forces => _processor.forces;
+
+  /// Potencia en vatios = Fuerza * Velocidad
+  List<double> get powers => _processor.powers;
+
+  /// Trabajo en julios = Potencia * Distancia
+  List<double> get works => _processor.works;
+
+  /// Trabajo acumulado a lo largo de la sesión
+  List<double> get cumulativeWorks => _processor.cumulativeWorks;
+
+  // ============================================================
+  // ESTADÍSTICAS RÁPIDAS
+  // ============================================================
+
+  Map<String, double> getStatistics(List<double> data) {
+    return _processor.getStatistics(data);
+  }
+
+  /// Retorna todas las estadísticas clave
+  Map<String, dynamic> getAllStatistics() {
+    return _processor.getAllStatistics();
+  }
+
+  // ============================================================
+  // ESTADÍSTICAS POR TIPO DE DATO
+  // ============================================================
+
+  // Tiempo
+  double get maxTime => _processor.maxTime;
+  double get minTime => _processor.minTime;
+  double get totalTime => _processor.totalTime;
+  double get averageTime => _processor.averageTime;
+
+  // Distancia
+  double get maxDistance => _processor.maxDistanceMeters;
+  double get minDistance => _processor.minDistanceMeters;
+  double get rangeOfMotion => _processor.rangeOfMotion;
+
+  // Presión
+  double get maxPressure => _processor.maxPressure;
+  double get minPressure => _processor.minPressure;
+  double get averagePressure => _processor.averagePressure;
+
+  // Velocidad
+  double get maxVelocity => _processor.maxVelocity;
+  double get minVelocity => _processor.minVelocity;
+  double get averageVelocity => _processor.averageVelocity;
+
+  // Fuerza
+  double get maxForce => _processor.maxForce;
+  double get minForce => _processor.minForce;
+  double get averageForce => _processor.averageForce;
+
+  // Potencia
+  double get maxPower => _processor.maxPower;
+  double get minPower => _processor.minPower;
+  double get averagePower => _processor.averagePower;
+
+  // Trabajo
+  double get totalWork => _processor.totalWork;
+  double get maxWork => _processor.maxWork;
+  double get minWork => _processor.minWork;
+  double get averageWork => _processor.averageWork;
 }

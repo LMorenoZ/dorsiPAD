@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:dorsipad/models/measurement_data.dart';
+import 'package:dorsipad/services/data_loader.dart';
+import 'package:dorsipad/widgets/distance_time_chart.dart';
 
 class ChartDetailScreen extends StatefulWidget {
   final int chartIndex;
@@ -18,6 +21,9 @@ class ChartDetailScreen extends StatefulWidget {
 
 class _ChartDetailScreenState extends State<ChartDetailScreen> {
   late int _currentIndex;
+  MeasurementData? _data;
+  bool _loading = true;
+  String? _error;
 
   static const List<Map<String, String>> chartData = [
     {
@@ -62,6 +68,22 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
   void initState() {
     super.initState();
     _currentIndex = widget.chartIndex;
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    try {
+      final data = await DataLoader.loadTrial1();
+      setState(() {
+        _data = data;
+        _loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
   }
 
   void _goToPreviousChart() {
@@ -105,43 +127,9 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Container(
-                  width: double.infinity,
-                  height: 300,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: const Color(0xFFF5F5F5),
-                    border: Border.all(
-                      color: const Color(0xFFE0E0E0),
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.show_chart_outlined,
-                        size: 64,
-                        color: const Color(0xFFCCCCCC),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Gráfica ${_currentIndex + 1} aquí',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              color: const Color(0xFF999999),
-                              fontWeight: FontWeight.w500,
-                            ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '${chart['title']!}\n${chart['yAxis']!} vs ${chart['xAxis']!}',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: const Color(0xFFCCCCCC),
-                            ),
-                      ),
-                    ],
-                  ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: _buildChartArea(),
                 ),
               ),
               const SizedBox(height: 24),
@@ -164,34 +152,12 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Estadísticas
-              Card(
-                elevation: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Estadísticas',
-                        style:
-                            Theme.of(context).textTheme.labelLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF333333),
-                                ),
-                      ),
-                      const SizedBox(height: 16),
-                      _buildStatisticRow('Máximo', '---'),
-                      const SizedBox(height: 12),
-                      _buildStatisticRow('Mínimo', '---'),
-                      const SizedBox(height: 12),
-                      _buildStatisticRow('Promedio', '---'),
-                      const SizedBox(height: 12),
-                      _buildStatisticRow('Desviación Estándar', '---'),
-                    ],
-                  ),
-                ),
-              ),
+              // Estadísticas (solo para gráfica 0 con datos reales)
+              if (_currentIndex == 0 && _data != null)
+                _buildRealStatistics()
+              else
+                _buildPlaceholderStatistics(),
+
               const SizedBox(height: 32),
 
               // Botones de navegación
@@ -230,6 +196,153 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildChartArea() {
+    if (_loading) {
+      return const SizedBox(
+        height: 300,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_error != null) {
+      return SizedBox(
+        height: 300,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 48, color: Colors.red),
+              const SizedBox(height: 12),
+              Text('Error cargando datos:\n$_error',
+                  textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Gráfica real para index 0, placeholder para el resto
+    if (_currentIndex == 0 && _data != null) {
+      return DistanceTimeChart(data: _data!);
+    }
+
+    return _buildPlaceholderChart();
+  }
+
+  Widget _buildPlaceholderChart() {
+    final chart = chartData[_currentIndex];
+    return Container(
+      width: double.infinity,
+      height: 300,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFFF5F5F5),
+        border: Border.all(
+          color: const Color(0xFFE0E0E0),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.show_chart_outlined,
+            size: 64,
+            color: const Color(0xFFCCCCCC),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Gráfica ${_currentIndex + 1} - Próximamente',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: const Color(0xFF999999),
+                  fontWeight: FontWeight.w500,
+                ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${chart['title']!}\n${chart['yAxis']!} vs ${chart['xAxis']!}',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: const Color(0xFFCCCCCC),
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRealStatistics() {
+    final distStats = _data!.getStatistics(_data!.distances);
+    return Card(
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Estadísticas',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF333333),
+                  ),
+            ),
+            const SizedBox(height: 16),
+            _buildStatisticRow(
+                'Máximo', '${distStats['max']!.toStringAsFixed(1)} mm'),
+            const SizedBox(height: 12),
+            _buildStatisticRow(
+                'Mínimo', '${distStats['min']!.toStringAsFixed(1)} mm'),
+            const SizedBox(height: 12),
+            _buildStatisticRow(
+                'Promedio', '${distStats['average']!.toStringAsFixed(1)} mm'),
+            const SizedBox(height: 12),
+            _buildStatisticRow('Desviación Estándar',
+                '${distStats['stdev']!.toStringAsFixed(2)} mm'),
+            const SizedBox(height: 12),
+            _buildStatisticRow('Rango de Movimiento (ROM)',
+                '${(distStats['max']! - distStats['min']!).toStringAsFixed(1)} mm'),
+            const SizedBox(height: 12),
+            _buildStatisticRow(
+                'Muestras', '${_data!.times.length}'),
+            const SizedBox(height: 12),
+            _buildStatisticRow('Tiempo total',
+                '${_data!.totalTime.toStringAsFixed(2)} s'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPlaceholderStatistics() {
+    return Card(
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Estadísticas',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF333333),
+                  ),
+            ),
+            const SizedBox(height: 16),
+            _buildStatisticRow('Máximo', '---'),
+            const SizedBox(height: 12),
+            _buildStatisticRow('Mínimo', '---'),
+            const SizedBox(height: 12),
+            _buildStatisticRow('Promedio', '---'),
+            const SizedBox(height: 12),
+            _buildStatisticRow('Desviación Estándar', '---'),
+          ],
         ),
       ),
     );

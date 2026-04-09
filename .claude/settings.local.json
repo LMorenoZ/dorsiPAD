@@ -4,7 +4,9 @@
       "Bash(powershell.exe -Command ':*)",
       "Bash(unzip -p LiloStick.xlsx xl/worksheets/sheet1.xml)",
       "Bash(python3)",
-      "Bash(unzip -l archivos/LiloStick.xlsx)"
+      "Bash(unzip -l archivos/LiloStick.xlsx)",
+      "Bash(pip install:*)",
+      "Bash(flutter analyze:*)"
     ]
   }
 }
