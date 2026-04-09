@@ -17,6 +17,7 @@ class DataLoader {
       final times = List<double>.from(jsonData['times'] as List);
       final pressures = List<double>.from(jsonData['pressures'] as List);
       final distances = List<double>.from(jsonData['distances'] as List);
+      final angles = List<double>.from(jsonData['angles'] as List);
 
       // Crear modelo
       return MeasurementData(
@@ -26,6 +27,7 @@ class DataLoader {
         times: times,
         pressures: pressures,
         distances: distances,
+        angles: angles,
       );
     } catch (e) {
       throw Exception('Error loading Trial 1 data: $e');
@@ -43,6 +45,9 @@ class DataLoader {
       final times = List<double>.from(jsonData['times'] as List);
       final pressures = List<double>.from(jsonData['pressures'] as List);
       final distances = List<double>.from(jsonData['distances'] as List);
+      final angles = jsonData.containsKey('angles')
+          ? List<double>.from(jsonData['angles'] as List)
+          : List<double>.filled(times.length, 0.0);
 
       return MeasurementData(
         sessionName: sessionName,
@@ -51,6 +56,7 @@ class DataLoader {
         times: times,
         pressures: pressures,
         distances: distances,
+        angles: angles,
       );
     } catch (e) {
       throw Exception('Error loading Sheet 2 data: $e');

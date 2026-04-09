@@ -23,6 +23,7 @@ class MeasurementData {
   final List<double> times;       // Columna A: Time (s)
   final List<double> pressures;   // Columna B: Pressure (psi)
   final List<double> distances;   // Columna C: Distance (mm)
+  final List<double> angles;      // Columna W: Angle (degrees)
 
   // Procesador de datos (lazy initialization)
   late final DataProcessor _processor;
@@ -34,6 +35,7 @@ class MeasurementData {
     required this.times,
     required this.pressures,
     required this.distances,
+    required this.angles,
   }) {
     _processor = DataProcessor(
       times: times,

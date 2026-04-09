@@ -3,7 +3,7 @@ import 'package:dorsipad/models/measurement_data.dart';
 import 'package:dorsipad/services/data_loader.dart';
 import 'package:dorsipad/widgets/distance_time_chart.dart';
 import 'package:dorsipad/widgets/pressure_time_chart.dart';
-import 'package:dorsipad/widgets/cumulative_distance_chart.dart';
+import 'package:dorsipad/widgets/stepped_vs_time_chart.dart';
 
 class ChartDetailScreen extends StatefulWidget {
   final int chartIndex;
@@ -41,9 +41,9 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       'xAxis': 'Tiempo (s)',
     },
     {
-      'title': 'Progreso (Distancia Acumulada)',
-      'description': 'Progreso total del movimiento acumulado a lo largo del tiempo',
-      'yAxis': 'Distancia Acumulada (m)',
+      'title': 'Repeticiones vs Tiempo',
+      'description': 'Número de repeticiones y ángulo alcanzado a lo largo del ejercicio',
+      'yAxis': 'Repeticiones / Ángulo (°)',
       'xAxis': 'Tiempo (s)',
     },
     {
@@ -228,7 +228,7 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       );
     }
 
-    // Gráfica real para index 0, placeholder para el resto
+    // Gráficas reales para índices 0, 1, 2; placeholders para el resto
     if (_currentIndex == 0 && _data != null) {
       return DistanceTimeChart(data: _data!);
     }
@@ -238,7 +238,7 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
     }
 
     if (_currentIndex == 2 && _data != null) {
-      return CumulativeDistanceChart(data: _data!);
+      return SteppedVsTimeChart(data: _data!);
     }
 
     return _buildPlaceholderChart();
@@ -353,26 +353,31 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
   }
 
   List<Widget> _cumulativeDistanceStatRows() {
-    // Calcular distancia acumulada
-    double cumSum = 0;
-    for (double distance in _data!.distances) {
-      cumSum += distance / 1000; // mm → m
-    }
-    final totalDistance = cumSum;
-    final avgProgressPerSecond = totalDistance / _data!.totalTime;
+    // Estadísticas para Stepped vs Time: Repeticiones y Ángulo
+    const double repInterval = 1.47; // Segundos por repetición
+    const int maxReps = 10;
+    final maxTime = _data!.times.last;
+    final completedReps = ((maxTime / repInterval).ceilToDouble() > maxReps
+        ? maxReps
+        : (maxTime / repInterval).ceilToDouble()).toInt();
+
+    final angleStats = _data!.getStatistics(_data!.angles);
+    final minAngle = angleStats['min']!;
+    final maxAngle = angleStats['max']!;
+    final avgAngle = angleStats['average']!;
 
     return [
-      _buildStatisticRow('Distancia total', '${totalDistance.toStringAsFixed(1)} m'),
+      _buildStatisticRow('Repeticiones completadas', '$completedReps/$maxReps'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Progreso inicial', '${(_data!.distances.first / 1000).toStringAsFixed(2)} m'),
+      _buildStatisticRow('Ángulo máximo', '${maxAngle.toStringAsFixed(1)}°'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Distancia final', '${(totalDistance).toStringAsFixed(2)} m'),
+      _buildStatisticRow('Ángulo mínimo', '${minAngle.toStringAsFixed(1)}°'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Velocidad media', '${avgProgressPerSecond.toStringAsFixed(3)} m/s'),
+      _buildStatisticRow('Ángulo promedio', '${avgAngle.toStringAsFixed(1)}°'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Rango de ángulo', '${(maxAngle - minAngle).toStringAsFixed(1)}°'),
       const SizedBox(height: 12),
       _buildStatisticRow('Tiempo total', '${_data!.totalTime.toStringAsFixed(2)} s'),
-      const SizedBox(height: 12),
-      _buildStatisticRow('Rango de movimiento', '${(_data!.rangeOfMotion).toStringAsFixed(1)} m'),
     ];
   }
 

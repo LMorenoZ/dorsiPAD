@@ -31,9 +31,9 @@ class _HomeScreenState extends State<HomeScreen> {
       'chartIndex': 1,
     },
     {
-      'title': 'Progreso',
+      'title': 'Repeticiones vs Tiempo',
       'icon': Icons.trending_up,
-      'description': 'Distancia acumulada',
+      'description': 'Progreso de reps',
       'route': '/chart',
       'chartIndex': 2,
     },
