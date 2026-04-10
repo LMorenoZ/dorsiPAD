@@ -45,18 +45,25 @@ class _HomeScreenState extends State<HomeScreen> {
       'chartIndex': 3,
     },
     {
+      'title': 'Potencia vs Distancia',
+      'icon': Icons.show_chart,
+      'description': 'Potencia por posición del pie',
+      'route': '/chart',
+      'chartIndex': 4,
+    },
+    {
       'title': 'Trabajo Acumulado',
       'icon': Icons.assessment,
       'description': 'Fatiga acumulativa',
       'route': '/chart',
-      'chartIndex': 4,
+      'chartIndex': 5,
     },
     {
       'title': 'Métricas Resumidas',
       'icon': Icons.dashboard,
       'description': 'Dashboard de KPIs',
       'route': '/chart',
-      'chartIndex': 5,
+      'chartIndex': 6,
     },
   ];
 

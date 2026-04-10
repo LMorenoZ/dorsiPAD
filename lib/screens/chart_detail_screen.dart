@@ -5,6 +5,7 @@ import 'package:dorsipad/widgets/distance_time_chart.dart';
 import 'package:dorsipad/widgets/pressure_time_chart.dart';
 import 'package:dorsipad/widgets/stepped_vs_time_chart.dart';
 import 'package:dorsipad/widgets/power_time_chart.dart';
+import 'package:dorsipad/widgets/power_distance_chart.dart';
 
 class ChartDetailScreen extends StatefulWidget {
   final int chartIndex;
@@ -52,6 +53,12 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       'description': 'Potencia instantánea durante el movimiento (Día 1)',
       'yAxis': 'Potencia (W)',
       'xAxis': 'Tiempo (s)',
+    },
+    {
+      'title': 'Potencia vs Distancia',
+      'description': 'Potencia en relación a la posición del pie durante el movimiento',
+      'yAxis': 'Potencia (W)',
+      'xAxis': 'Distancia (m)',
     },
     {
       'title': 'Trabajo Acumulado',
@@ -155,8 +162,8 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Estadísticas (gráficas 0, 1, 2, 3 con datos reales)
-              if (_data != null && (_currentIndex == 0 || _currentIndex == 1 || _currentIndex == 2 || _currentIndex == 3))
+              // Estadísticas (gráficas 0, 1, 2, 3, 4 con datos reales)
+              if (_data != null && (_currentIndex == 0 || _currentIndex == 1 || _currentIndex == 2 || _currentIndex == 3 || _currentIndex == 4))
                 _buildRealStatistics()
               else
                 _buildPlaceholderStatistics(),
@@ -229,7 +236,7 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       );
     }
 
-    // Gráficas reales para índices 0, 1, 2, 3; placeholders para el resto
+    // Gráficas reales para índices 0, 1, 2, 3, 4; placeholders para el resto
     if (_currentIndex == 0 && _data != null) {
       return DistanceTimeChart(data: _data!);
     }
@@ -244,6 +251,10 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
 
     if (_currentIndex == 3 && _data != null) {
       return PowerTimeChart(data: _data!);
+    }
+
+    if (_currentIndex == 4 && _data != null) {
+      return PowerDistanceChart(data: _data!);
     }
 
     return _buildPlaceholderChart();
@@ -298,7 +309,9 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
             ? _forceStatRows()
             : _currentIndex == 2
                 ? _cumulativeDistanceStatRows()
-                : _powerStatRows();
+                : _currentIndex == 3
+                    ? _powerStatRows()
+                    : _powerDistanceStatRows();
 
     return Card(
       elevation: 1,
@@ -401,6 +414,23 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       _buildStatisticRow('Desv. estándar', fmt(s['stdev']!)),
       const SizedBox(height: 12),
       _buildStatisticRow('Tiempo total', '${_data!.totalTime.toStringAsFixed(2)} s'),
+    ];
+  }
+
+  List<Widget> _powerDistanceStatRows() {
+    final distanceStat = _data!.getStatistics(_data!.distanceMeters);
+    final powerStat = _data!.getStatistics(_data!.rawPowers);
+
+    return [
+      _buildStatisticRow('Potencia pico', '${powerStat['max']!.toStringAsFixed(2)} W'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Potencia mínima', '${powerStat['min']!.toStringAsFixed(2)} W'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Potencia promedio', '${powerStat['average']!.toStringAsFixed(2)} W'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Rango de distancia', '${(distanceStat['max']! - distanceStat['min']!).toStringAsFixed(3)} m'),
+      const SizedBox(height: 12),
+      _buildStatisticRow('Distancia máxima', '${distanceStat['max']!.toStringAsFixed(3)} m'),
     ];
   }
 
