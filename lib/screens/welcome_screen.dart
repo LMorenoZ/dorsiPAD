@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dorsipad/l10n/app_localizations.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -36,7 +37,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('DorsiPAD'),
+        title: Text(AppLocalizations.of(context)!.appTitle),
         elevation: 0,
       ),
       body: SafeArea(
@@ -49,7 +50,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               children: [
                 // Encabezado
                 Text(
-                  'Bienvenido',
+                  AppLocalizations.of(context)!.welcome,
                   style: Theme.of(context).textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: const Color(0xFF2D6A4F),
@@ -57,7 +58,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Ingresa tus datos para comenzar',
+                  AppLocalizations.of(context)!.enterYourData,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: const Color(0xFF666666),
                       ),
@@ -66,7 +67,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
                 // Campo: Nombre del usuario
                 Text(
-                  'Nombre del usuario',
+                  AppLocalizations.of(context)!.userName,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: const Color(0xFF333333),
@@ -76,7 +77,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 TextFormField(
                   controller: _userNameController,
                   decoration: InputDecoration(
-                    hintText: 'Ej: Juan García',
+                    hintText: AppLocalizations.of(context)!.userNameHint,
                     prefixIcon: const Icon(Icons.person_outline),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -84,7 +85,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Por favor ingresa tu nombre';
+                      return AppLocalizations.of(context)!.userNameError;
                     }
                     return null;
                   },
@@ -124,9 +125,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   height: 56,
                   child: FilledButton(
                     onPressed: _handleStartSession,
-                    child: const Text(
-                      'Iniciar Sesión',
-                      style: TextStyle(
+                    child: Text(
+                      AppLocalizations.of(context)!.startSession,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.5,

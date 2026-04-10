@@ -24,6 +24,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # UI & Design (Material 3)
   google_fonts: ^7.0.0
@@ -31,6 +33,9 @@ dependencies:
 
   # Charts (for future implementation)
   fl_chart: ^0.68.0
+
+  # Internationalization
+  intl: 0.20.2
 
 dev_dependencies:
   flutter_test:
@@ -53,6 +58,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  generate: true
 
   assets:
     - lib/assets/data/trial_1.json

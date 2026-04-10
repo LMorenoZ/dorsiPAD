@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dorsipad/l10n/app_localizations.dart';
 import 'package:dorsipad/models/measurement_data.dart';
 import 'package:dorsipad/services/data_loader.dart';
 import 'package:dorsipad/widgets/distance_time_chart.dart';
@@ -29,50 +30,38 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
   bool _loading = true;
   String? _error;
 
-  static const List<Map<String, String>> chartData = [
-    {
-      'title': 'Distancia vs Tiempo',
-      'description': 'Muestra el rango de movimiento a lo largo del tiempo',
-      'yAxis': 'Distancia (mm)',
-      'xAxis': 'Tiempo (s)',
-    },
-    {
-      'title': 'Fuerza vs Tiempo',
-      'description': 'Evolución de la fuerza aplicada durante el ejercicio',
-      'yAxis': 'Fuerza (N)',
-      'xAxis': 'Tiempo (s)',
-    },
-    {
-      'title': 'Repeticiones vs Tiempo',
-      'description': 'Número de repeticiones y ángulo alcanzado a lo largo del ejercicio',
-      'yAxis': 'Repeticiones / Ángulo (°)',
-      'xAxis': 'Tiempo (s)',
-    },
-    {
-      'title': 'Potencia',
-      'description': 'Potencia instantánea durante el movimiento (Día 1)',
-      'yAxis': 'Potencia (W)',
-      'xAxis': 'Tiempo (s)',
-    },
-    {
-      'title': 'Potencia vs Distancia',
-      'description': 'Potencia en relación a la posición del pie durante el movimiento',
-      'yAxis': 'Potencia (W)',
-      'xAxis': 'Distancia (m)',
-    },
-    // {
-    //   'title': 'Trabajo Acumulado',
-    //   'description': 'Trabajo total acumulado durante la sesión',
-    //   'yAxis': 'Trabajo (J)',
-    //   'xAxis': 'Tiempo (s)',
-    // },
-    // {
-    //   'title': 'Métricas Resumidas',
-    //   'description': 'Resumen de métricas clave del ejercicio',
-    //   'yAxis': 'Valor',
-    //   'xAxis': 'Métrica',
-    // },
-  ];
+  List<Map<String, String>> _getChartData(AppLocalizations l10n) => [
+        {
+          'title': l10n.distanceVsTime,
+          'description': l10n.distanceVsTimeDesc,
+          'yAxis': l10n.distanceUnit,
+          'xAxis': l10n.timeUnit,
+        },
+        {
+          'title': l10n.forceVsTime,
+          'description': l10n.forceVsTimeDesc,
+          'yAxis': l10n.forceUnit,
+          'xAxis': l10n.timeUnit,
+        },
+        {
+          'title': l10n.repetitionsVsTime,
+          'description': l10n.repetitionsVsTimeDesc,
+          'yAxis': 'Repeticiones / Ángulo (°)',
+          'xAxis': l10n.timeUnit,
+        },
+        {
+          'title': l10n.power,
+          'description': l10n.powerDesc,
+          'yAxis': l10n.powerUnit,
+          'xAxis': l10n.timeUnit,
+        },
+        {
+          'title': l10n.powerVsDistance,
+          'description': l10n.powerVsDistanceDesc,
+          'yAxis': l10n.powerUnit,
+          'xAxis': 'Distancia (m)',
+        },
+      ];
 
   @override
   void initState() {
@@ -104,8 +93,8 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
     }
   }
 
-  void _goToNextChart() {
-    if (_currentIndex < chartData.length - 1) {
+  void _goToNextChart(int chartDataLength) {
+    if (_currentIndex < chartDataLength - 1) {
       setState(() {
         _currentIndex++;
       });
@@ -114,6 +103,8 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final chartData = _getChartData(l10n);
     final chart = chartData[_currentIndex];
 
     return Scaffold(
@@ -139,14 +130,14 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: _buildChartArea(),
+                  child: _buildChartArea(chartData),
                 ),
               ),
               const SizedBox(height: 24),
 
               // Descripción
               Text(
-                'Descripción',
+                l10n.description,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: const Color(0xFF333333),
@@ -163,10 +154,15 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
               const SizedBox(height: 24),
 
               // Estadísticas (gráficas 0, 1, 2, 3, 4 con datos reales)
-              if (_data != null && (_currentIndex == 0 || _currentIndex == 1 || _currentIndex == 2 || _currentIndex == 3 || _currentIndex == 4))
-                _buildRealStatistics()
+              if (_data != null &&
+                  (_currentIndex == 0 ||
+                      _currentIndex == 1 ||
+                      _currentIndex == 2 ||
+                      _currentIndex == 3 ||
+                      _currentIndex == 4))
+                _buildRealStatistics(l10n)
               else
-                _buildPlaceholderStatistics(),
+                _buildPlaceholderStatistics(l10n),
 
               const SizedBox(height: 32),
 
@@ -177,20 +173,19 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _currentIndex > 0 ? _goToPreviousChart : null,
                       icon: const Icon(Icons.arrow_back),
-                      label: const Text('Anterior'),
+                      label: Text(l10n.previous),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton.icon(
-                      onPressed:
-                          _currentIndex < chartData.length - 1
-                              ? _goToNextChart
-                              : null,
+                      onPressed: _currentIndex < chartData.length - 1
+                          ? () => _goToNextChart(chartData.length)
+                          : null,
                       icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Siguiente'),
+                      label: Text(l10n.next),
                     ),
-                  ),
+                  )
                 ],
               ),
               const SizedBox(height: 16),
@@ -198,7 +193,10 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
               // Indicador de posición
               Center(
                 child: Text(
-                  'Gráfica ${_currentIndex + 1} de ${chartData.length}',
+                  l10n.chartProgress(
+                    _currentIndex + 1,
+                    chartData.length,
+                  ),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: const Color(0xFF999999),
                       ),
@@ -211,7 +209,7 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
     );
   }
 
-  Widget _buildChartArea() {
+  Widget _buildChartArea(List<Map<String, String>> chartData) {
     if (_loading) {
       return const SizedBox(
         height: 300,
@@ -257,10 +255,10 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       return PowerDistanceChart(data: _data!);
     }
 
-    return _buildPlaceholderChart();
+    return _buildPlaceholderChart(chartData);
   }
 
-  Widget _buildPlaceholderChart() {
+  Widget _buildPlaceholderChart(List<Map<String, String>> chartData) {
     final chart = chartData[_currentIndex];
     return Container(
       width: double.infinity,
@@ -302,16 +300,16 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
     );
   }
 
-  Widget _buildRealStatistics() {
+  Widget _buildRealStatistics(AppLocalizations l10n) {
     final rows = _currentIndex == 0
-        ? _distanceStatRows()
+        ? _distanceStatRows(l10n)
         : _currentIndex == 1
-            ? _forceStatRows()
+            ? _forceStatRows(l10n)
             : _currentIndex == 2
-                ? _cumulativeDistanceStatRows()
+                ? _cumulativeDistanceStatRows(l10n)
                 : _currentIndex == 3
-                    ? _powerStatRows()
-                    : _powerDistanceStatRows();
+                    ? _powerStatRows(l10n)
+                    : _powerDistanceStatRows(l10n);
 
     return Card(
       elevation: 1,
@@ -321,7 +319,7 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Estadísticas',
+              l10n.statistics,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: const Color(0xFF333333),
@@ -335,51 +333,58 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
     );
   }
 
-  List<Widget> _distanceStatRows() {
+  List<Widget> _distanceStatRows(AppLocalizations l10n) {
     final s = _data!.getStatistics(_data!.distances);
     return [
-      _buildStatisticRow('Máximo', '${s['max']!.toStringAsFixed(1)} mm'),
+      _buildStatisticRow(l10n.maximum, '${s['max']!.toStringAsFixed(1)} mm'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Mínimo', '${s['min']!.toStringAsFixed(1)} mm'),
+      _buildStatisticRow(l10n.minimum, '${s['min']!.toStringAsFixed(1)} mm'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Promedio', '${s['average']!.toStringAsFixed(1)} mm'),
+      _buildStatisticRow(
+          l10n.average, '${s['average']!.toStringAsFixed(1)} mm'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Desv. estándar', '${s['stdev']!.toStringAsFixed(2)} mm'),
+      _buildStatisticRow(
+          l10n.standardDeviation, '${s['stdev']!.toStringAsFixed(2)} mm'),
       const SizedBox(height: 12),
-      _buildStatisticRow('ROM', '${(s['max']! - s['min']!).toStringAsFixed(1)} mm'),
+      _buildStatisticRow(
+          l10n.rom, '${(s['max']! - s['min']!).toStringAsFixed(1)} mm'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Muestras', '${_data!.times.length}'),
+      _buildStatisticRow(l10n.samples, '${_data!.times.length}'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Tiempo total', '${_data!.totalTime.toStringAsFixed(2)} s'),
+      _buildStatisticRow(
+          l10n.totalTime, '${_data!.totalTime.toStringAsFixed(2)} s'),
     ];
   }
 
-  List<Widget> _forceStatRows() {
+  List<Widget> _forceStatRows(AppLocalizations l10n) {
     final s = _data!.getStatistics(_data!.forces);
     String fmt(double v) => '${v.toStringAsFixed(2)} N';
     return [
-      _buildStatisticRow('Fuerza pico', fmt(s['max']!)),
+      _buildStatisticRow(l10n.peakForce, fmt(s['max']!)),
       const SizedBox(height: 12),
-      _buildStatisticRow('Fuerza mínima', fmt(s['min']!)),
+      _buildStatisticRow(l10n.minForce, fmt(s['min']!)),
       const SizedBox(height: 12),
-      _buildStatisticRow('Fuerza promedio', fmt(s['average']!)),
+      _buildStatisticRow(l10n.avgForce, fmt(s['average']!)),
       const SizedBox(height: 12),
-      _buildStatisticRow('Desv. estándar', fmt(s['stdev']!)),
+      _buildStatisticRow(l10n.standardDeviation, fmt(s['stdev']!)),
       const SizedBox(height: 12),
-      _buildStatisticRow('Presión pico', '${_data!.maxPressure.toStringAsFixed(2)} psi'),
+      _buildStatisticRow(
+          l10n.peakPressure, '${_data!.maxPressure.toStringAsFixed(2)} psi'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Presión promedio', '${_data!.averagePressure.toStringAsFixed(2)} psi'),
+      _buildStatisticRow(
+          l10n.avgPressure, '${_data!.averagePressure.toStringAsFixed(2)} psi'),
     ];
   }
 
-  List<Widget> _cumulativeDistanceStatRows() {
+  List<Widget> _cumulativeDistanceStatRows(AppLocalizations l10n) {
     // Estadísticas para Stepped vs Time: Repeticiones y Ángulo
     const double repInterval = 1.47; // Segundos por repetición
     const int maxReps = 10;
     final maxTime = _data!.times.last;
     final completedReps = ((maxTime / repInterval).ceilToDouble() > maxReps
-        ? maxReps
-        : (maxTime / repInterval).ceilToDouble()).toInt();
+            ? maxReps
+            : (maxTime / repInterval).ceilToDouble())
+        .toInt();
 
     final angleStats = _data!.getStatistics(_data!.angles);
     final minAngle = angleStats['min']!;
@@ -387,54 +392,62 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
     final avgAngle = angleStats['average']!;
 
     return [
-      _buildStatisticRow('Repeticiones completadas', '$completedReps/$maxReps'),
+      _buildStatisticRow(l10n.completedReps, '$completedReps/$maxReps'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Ángulo máximo', '${maxAngle.toStringAsFixed(1)}°'),
+      _buildStatisticRow(l10n.maxAngle, '${maxAngle.toStringAsFixed(1)}°'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Ángulo mínimo', '${minAngle.toStringAsFixed(1)}°'),
+      _buildStatisticRow(l10n.minAngle, '${minAngle.toStringAsFixed(1)}°'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Ángulo promedio', '${avgAngle.toStringAsFixed(1)}°'),
+      _buildStatisticRow(l10n.avgAngle, '${avgAngle.toStringAsFixed(1)}°'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Rango de ángulo', '${(maxAngle - minAngle).toStringAsFixed(1)}°'),
+      _buildStatisticRow(
+          l10n.angleRange, '${(maxAngle - minAngle).toStringAsFixed(1)}°'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Tiempo total', '${_data!.totalTime.toStringAsFixed(2)} s'),
+      _buildStatisticRow(
+          l10n.totalTime, '${_data!.totalTime.toStringAsFixed(2)} s'),
     ];
   }
 
-  List<Widget> _powerStatRows() {
+  List<Widget> _powerStatRows(AppLocalizations l10n) {
     final s = _data!.getStatistics(_data!.powers);
     String fmt(double v) => '${v.toStringAsFixed(2)} W';
     return [
-      _buildStatisticRow('Potencia pico', fmt(s['max']!)),
+      _buildStatisticRow(l10n.peakPower, fmt(s['max']!)),
       const SizedBox(height: 12),
-      _buildStatisticRow('Potencia mínima', fmt(s['min']!)),
+      _buildStatisticRow(l10n.minPower, fmt(s['min']!)),
       const SizedBox(height: 12),
-      _buildStatisticRow('Potencia promedio', fmt(s['average']!)),
+      _buildStatisticRow(l10n.avgPower, fmt(s['average']!)),
       const SizedBox(height: 12),
-      _buildStatisticRow('Desv. estándar', fmt(s['stdev']!)),
+      _buildStatisticRow(l10n.standardDeviation, fmt(s['stdev']!)),
       const SizedBox(height: 12),
-      _buildStatisticRow('Tiempo total', '${_data!.totalTime.toStringAsFixed(2)} s'),
+      _buildStatisticRow(
+          l10n.totalTime, '${_data!.totalTime.toStringAsFixed(2)} s'),
     ];
   }
 
-  List<Widget> _powerDistanceStatRows() {
+  List<Widget> _powerDistanceStatRows(AppLocalizations l10n) {
     final distanceStat = _data!.getStatistics(_data!.distanceMeters);
     final powerStat = _data!.getStatistics(_data!.rawPowers);
 
     return [
-      _buildStatisticRow('Potencia pico', '${powerStat['max']!.toStringAsFixed(2)} W'),
+      _buildStatisticRow(
+          l10n.peakPower, '${powerStat['max']!.toStringAsFixed(2)} W'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Potencia mínima', '${powerStat['min']!.toStringAsFixed(2)} W'),
+      _buildStatisticRow(
+          l10n.minPower, '${powerStat['min']!.toStringAsFixed(2)} W'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Potencia promedio', '${powerStat['average']!.toStringAsFixed(2)} W'),
+      _buildStatisticRow(
+          l10n.avgPower, '${powerStat['average']!.toStringAsFixed(2)} W'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Rango de distancia', '${(distanceStat['max']! - distanceStat['min']!).toStringAsFixed(3)} m'),
+      _buildStatisticRow(l10n.distanceRange,
+          '${(distanceStat['max']! - distanceStat['min']!).toStringAsFixed(3)} m'),
       const SizedBox(height: 12),
-      _buildStatisticRow('Distancia máxima', '${distanceStat['max']!.toStringAsFixed(3)} m'),
+      _buildStatisticRow(
+          l10n.maxDistance, '${distanceStat['max']!.toStringAsFixed(3)} m'),
     ];
   }
 
-  Widget _buildPlaceholderStatistics() {
+  Widget _buildPlaceholderStatistics(AppLocalizations l10n) {
     return Card(
       elevation: 1,
       child: Padding(
@@ -443,20 +456,20 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Estadísticas',
+              l10n.statistics,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: const Color(0xFF333333),
                   ),
             ),
             const SizedBox(height: 16),
-            _buildStatisticRow('Máximo', '---'),
+            _buildStatisticRow(l10n.maximum, '---'),
             const SizedBox(height: 12),
-            _buildStatisticRow('Mínimo', '---'),
+            _buildStatisticRow(l10n.minimum, '---'),
             const SizedBox(height: 12),
-            _buildStatisticRow('Promedio', '---'),
+            _buildStatisticRow(l10n.average, '---'),
             const SizedBox(height: 12),
-            _buildStatisticRow('Desviación Estándar', '---'),
+            _buildStatisticRow(l10n.standardDeviation, '---'),
           ],
         ),
       ),

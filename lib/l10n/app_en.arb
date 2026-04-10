@@ -1,0 +1,93 @@
+{
+  "appTitle": "DorsiPAD",
+  "smartDorsiflexion": "Smart Dorsiflexion Training",
+  "welcome": "Welcome",
+  "enterYourData": "Enter your data to get started",
+  "userName": "User Name",
+  "userNameHint": "E.g: John Doe",
+  "userNameError": "Please enter your name",
+  "startSession": "Start Session",
+  "hello": "Hello, {name}!",
+  "@hello": {
+    "description": "Personalized greeting with user name",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "John"
+      }
+    }
+  },
+  "session": "Session: {sessionName}",
+  "@session": {
+    "description": "Session name",
+    "placeholders": {
+      "sessionName": {
+        "type": "String",
+        "example": "Trial 1"
+      }
+    }
+  },
+  "availableCharts": "Available Charts",
+  "distanceVsTime": "Distance vs Time",
+  "rangeOfMotion": "Range of Motion",
+  "forceVsTime": "Force vs Time",
+  "forceEvolution": "Force Evolution",
+  "repetitionsVsTime": "Repetitions vs Time",
+  "repProgress": "Reps Progress",
+  "power": "Power",
+  "powerOfMovement": "Movement Power",
+  "powerVsDistance": "Power vs Distance",
+  "powerByFootPosition": "Power by Foot Position",
+  "description": "Description",
+  "statistics": "Statistics",
+  "maximum": "Maximum",
+  "minimum": "Minimum",
+  "average": "Average",
+  "standardDeviation": "Standard Deviation",
+  "previous": "Previous",
+  "next": "Next",
+  "chartProgress": "Chart {current} of {total}",
+  "@chartProgress": {
+    "description": "Progress indicator between charts",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "distanceVsTimeDesc": "Shows the range of motion over time",
+  "forceVsTimeDesc": "Evolution of the force applied during the exercise",
+  "repetitionsVsTimeDesc": "Number of repetitions and angle reached throughout the exercise",
+  "powerDesc": "Instantaneous power during movement (Day 1)",
+  "powerVsDistanceDesc": "Power in relation to the foot position during movement",
+  "peak": "Peak",
+  "totalDisplacement": "Total Displacement",
+  "cumulativeDisplacementUnit": "Cumulative Displacement (m)",
+  "powerUnit": "Power (W)",
+  "distanceUnit": "Distance (mm)",
+  "timeUnit": "Time (s)",
+  "forceUnit": "Force (N)",
+  "peakForce": "Peak Force",
+  "minForce": "Minimum Force",
+  "avgForce": "Average Force",
+  "peakPressure": "Peak Pressure",
+  "avgPressure": "Average Pressure",
+  "completedReps": "Completed Reps",
+  "maxAngle": "Maximum Angle",
+  "minAngle": "Minimum Angle",
+  "avgAngle": "Average Angle",
+  "angleRange": "Angle Range",
+  "totalTime": "Total Time",
+  "peakPower": "Peak Power",
+  "minPower": "Minimum Power",
+  "avgPower": "Average Power",
+  "distanceRange": "Distance Range",
+  "maxDistance": "Maximum Distance",
+  "rom": "ROM",
+  "samples": "Samples"
+}

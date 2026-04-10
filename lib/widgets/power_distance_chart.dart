@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:dorsipad/l10n/app_localizations.dart';
 import 'package:dorsipad/models/measurement_data.dart';
 
 /// Gráfica 5: Potencia vs Desplazamiento Acumulado
@@ -13,13 +14,13 @@ class PowerDistanceChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cumulativeDisplacements = _calculateCumulativeDisplacement();
     final spots = _buildSpots(cumulativeDisplacements);
     final maxPower = data.rawPowers.reduce((a, b) => a > b ? a : b);
     final minPower = data.rawPowers.reduce((a, b) => a < b ? a : b);
-    final maxDisplacement = cumulativeDisplacements.isNotEmpty
-        ? cumulativeDisplacements.last
-        : 0.0;
+    final maxDisplacement =
+        cumulativeDisplacements.isNotEmpty ? cumulativeDisplacements.last : 0.0;
 
     // Align min/max to intervals for proper display
     const double yInterval = 20.0; // Watts
@@ -41,7 +42,9 @@ class PowerDistanceChart extends StatelessWidget {
                 horizontalInterval: yInterval,
                 verticalInterval: xInterval,
                 getDrawingHorizontalLine: (value) => FlLine(
-                  color: value == 0 ? const Color(0xFF999999) : const Color(0xFFE0E0E0),
+                  color: value == 0
+                      ? const Color(0xFF999999)
+                      : const Color(0xFFE0E0E0),
                   strokeWidth: value == 0 ? 1.5 : 0.8,
                 ),
                 getDrawingVerticalLine: (value) => const FlLine(
@@ -57,9 +60,9 @@ class PowerDistanceChart extends StatelessWidget {
                   sideTitles: SideTitles(showTitles: false),
                 ),
                 bottomTitles: AxisTitles(
-                  axisNameWidget: const Text(
-                    'Desplazamiento Acumulado (m)',
-                    style: TextStyle(
+                  axisNameWidget: Text(
+                    l10n.cumulativeDisplacementUnit,
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFF666666),
@@ -70,7 +73,9 @@ class PowerDistanceChart extends StatelessWidget {
                     showTitles: true,
                     getTitlesWidget: (value, meta) {
                       if (value == 0 || (value - maxDisplacement).abs() < 0.1) {
-                        final label = value == 0 ? '0.0m' : '${maxDisplacement.toStringAsFixed(2)}m';
+                        final label = value == 0
+                            ? '0.0m'
+                            : '${maxDisplacement.toStringAsFixed(2)}m';
                         return SideTitleWidget(
                           axisSide: meta.axisSide,
                           child: Text(
@@ -88,9 +93,9 @@ class PowerDistanceChart extends StatelessWidget {
                   ),
                 ),
                 leftTitles: AxisTitles(
-                  axisNameWidget: const Text(
-                    'Potencia (W)',
-                    style: TextStyle(
+                  axisNameWidget: Text(
+                    l10n.powerUnit,
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFF666666),
@@ -165,17 +170,17 @@ class PowerDistanceChart extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             _StatChip(
-              label: 'Pico',
+              label: l10n.peak,
               value: '${maxPower.toStringAsFixed(1)}W',
               color: const Color(0xFF4CAF50),
             ),
             _StatChip(
-              label: 'Desplazamiento Total',
+              label: l10n.totalDisplacement,
               value: '${maxDisplacement.toStringAsFixed(2)}m',
               color: const Color(0xFFFF9800),
             ),
             _StatChip(
-              label: 'Promedio',
+              label: l10n.average,
               value: '${_calculateAverage(data.rawPowers).toStringAsFixed(1)}W',
               color: const Color(0xFF2196F3),
             ),
@@ -194,7 +199,8 @@ class PowerDistanceChart extends StatelessWidget {
       if (i == 0) {
         cumulative.add(0.0);
       } else {
-        final delta = (data.distanceMeters[i] - data.distanceMeters[i - 1]).abs();
+        final delta =
+            (data.distanceMeters[i] - data.distanceMeters[i - 1]).abs();
         total += delta;
         cumulative.add(total);
       }
@@ -213,8 +219,7 @@ class PowerDistanceChart extends StatelessWidget {
     }
 
     // Ensure last point is included
-    if (spots.isEmpty ||
-        (spots.last.x != cumulativeDisplacements.last)) {
+    if (spots.isEmpty || (spots.last.x != cumulativeDisplacements.last)) {
       spots.add(FlSpot(cumulativeDisplacements.last, data.rawPowers.last));
     }
 

@@ -1,0 +1,93 @@
+{
+  "appTitle": "DorsiPAD",
+  "smartDorsiflexion": "Smart Dorsiflexion Training",
+  "welcome": "Bienvenido",
+  "enterYourData": "Ingresa tus datos para comenzar",
+  "userName": "Nombre del usuario",
+  "userNameHint": "Ej: Juan García",
+  "userNameError": "Por favor ingresa tu nombre",
+  "startSession": "Iniciar Sesión",
+  "hello": "¡Hola, {name}!",
+  "@hello": {
+    "description": "Saludo personalizado con nombre del usuario",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Juan"
+      }
+    }
+  },
+  "session": "Sesión: {sessionName}",
+  "@session": {
+    "description": "Nombre de la sesión",
+    "placeholders": {
+      "sessionName": {
+        "type": "String",
+        "example": "Trial 1"
+      }
+    }
+  },
+  "availableCharts": "Gráficas Disponibles",
+  "distanceVsTime": "Distancia vs Tiempo",
+  "rangeOfMotion": "Rango de movimiento",
+  "forceVsTime": "Fuerza vs Tiempo",
+  "forceEvolution": "Evolución de la fuerza",
+  "repetitionsVsTime": "Repeticiones vs Tiempo",
+  "repProgress": "Progreso de reps",
+  "power": "Potencia",
+  "powerOfMovement": "Potencia del movimiento",
+  "powerVsDistance": "Potencia vs Distancia",
+  "powerByFootPosition": "Potencia por posición del pie",
+  "description": "Descripción",
+  "statistics": "Estadísticas",
+  "maximum": "Máximo",
+  "minimum": "Mínimo",
+  "average": "Promedio",
+  "standardDeviation": "Desv. estándar",
+  "previous": "Anterior",
+  "next": "Siguiente",
+  "chartProgress": "Gráfica {current} de {total}",
+  "@chartProgress": {
+    "description": "Indicador de progreso entre gráficas",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "distanceVsTimeDesc": "Muestra el rango de movimiento a lo largo del tiempo",
+  "forceVsTimeDesc": "Evolución de la fuerza aplicada durante el ejercicio",
+  "repetitionsVsTimeDesc": "Número de repeticiones y ángulo alcanzado a lo largo del ejercicio",
+  "powerDesc": "Potencia instantánea durante el movimiento (Día 1)",
+  "powerVsDistanceDesc": "Potencia en relación a la posición del pie durante el movimiento",
+  "peak": "Pico",
+  "totalDisplacement": "Desplazamiento Total",
+  "cumulativeDisplacementUnit": "Desplazamiento Acumulado (m)",
+  "powerUnit": "Potencia (W)",
+  "distanceUnit": "Distancia (mm)",
+  "timeUnit": "Tiempo (s)",
+  "forceUnit": "Fuerza (N)",
+  "peakForce": "Fuerza pico",
+  "minForce": "Fuerza mínima",
+  "avgForce": "Fuerza promedio",
+  "peakPressure": "Presión pico",
+  "avgPressure": "Presión promedio",
+  "completedReps": "Repeticiones completadas",
+  "maxAngle": "Ángulo máximo",
+  "minAngle": "Ángulo mínimo",
+  "avgAngle": "Ángulo promedio",
+  "angleRange": "Rango de ángulo",
+  "totalTime": "Tiempo total",
+  "peakPower": "Potencia pico",
+  "minPower": "Potencia mínima",
+  "avgPower": "Potencia promedio",
+  "distanceRange": "Rango de distancia",
+  "maxDistance": "Distancia máxima",
+  "rom": "ROM",
+  "samples": "Muestras"
+}

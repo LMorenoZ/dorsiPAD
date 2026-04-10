@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dorsipad/l10n/app_localizations.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -86,9 +87,9 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                   const SizedBox(height: 32),
                   // Título
-                  const Text(
-                    'DorsiPAD',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.of(context)!.appTitle,
+                    style: const TextStyle(
                       fontSize: 42,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -98,7 +99,7 @@ class _SplashScreenState extends State<SplashScreen>
                   const SizedBox(height: 12),
                   // Subtítulo
                   Text(
-                    'Smart Dorsiflexion Training',
+                    AppLocalizations.of(context)!.smartDorsiflexion,
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.white.withValues(alpha: 0.8),

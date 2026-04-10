@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dorsipad/l10n/app_localizations.dart';
 
 class HomeScreen extends StatefulWidget {
   final String userName;
@@ -15,64 +16,64 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final List<Map<String, dynamic>> _charts = [
-    {
-      'title': 'Distancia vs Tiempo',
-      'icon': Icons.trending_up,
-      'color': Color(0xFF2D6A4F),
-      'description': 'Rango de movimiento',
-      'route': '/chart',
-      'chartIndex': 0,
-    },
-    {
-      'title': 'Fuerza vs Tiempo',
-      'icon': Icons.fitness_center,
-      'color': Color(0xFF1565C0),
-      'description': 'Evolución de la fuerza',
-      'route': '/chart',
-      'chartIndex': 1,
-    },
-    {
-      'title': 'Repeticiones vs Tiempo',
-      'icon': Icons.repeat,
-      'color': Color(0xFF6A4C93),
-      'description': 'Progreso de reps',
-      'route': '/chart',
-      'chartIndex': 2,
-    },
-    {
-      'title': 'Potencia',
-      'icon': Icons.bolt,
-      'color': Color(0xFFF57C00),
-      'description': 'Potencia del movimiento',
-      'route': '/chart',
-      'chartIndex': 3,
-    },
-    {
-      'title': 'Potencia vs Distancia',
-      'icon': Icons.show_chart,
-      'color': Color(0xFFE91E63),
-      'description': 'Potencia por posición del pie',
-      'route': '/chart',
-      'chartIndex': 4,
-    },
-    // {
-    //   'title': 'Trabajo Acumulado',
-    //   'icon': Icons.assessment,
-    //   'color': Color(0xFF00897B),
-    //   'description': 'Fatiga acumulativa',
-    //   'route': '/chart',
-    //   'chartIndex': 5,
-    // },
-    // {
-    //   'title': 'Métricas Resumidas',
-    //   'icon': Icons.dashboard,
-    //   'color': Color(0xFF5E35B1),
-    //   'description': 'Dashboard de KPIs',
-    //   'route': '/chart',
-    //   'chartIndex': 6,
-    // },
-  ];
+  List<Map<String, dynamic>> _getCharts(AppLocalizations l10n) => [
+        {
+          'title': l10n.distanceVsTime,
+          'icon': Icons.trending_up,
+          'color': const Color(0xFF2D6A4F),
+          'description': l10n.rangeOfMotion,
+          'route': '/chart',
+          'chartIndex': 0,
+        },
+        {
+          'title': l10n.forceVsTime,
+          'icon': Icons.fitness_center,
+          'color': const Color(0xFF1565C0),
+          'description': l10n.forceEvolution,
+          'route': '/chart',
+          'chartIndex': 1,
+        },
+        {
+          'title': l10n.repetitionsVsTime,
+          'icon': Icons.repeat,
+          'color': const Color(0xFF6A4C93),
+          'description': l10n.repProgress,
+          'route': '/chart',
+          'chartIndex': 2,
+        },
+        {
+          'title': l10n.power,
+          'icon': Icons.bolt,
+          'color': const Color(0xFFF57C00),
+          'description': l10n.powerOfMovement,
+          'route': '/chart',
+          'chartIndex': 3,
+        },
+        {
+          'title': l10n.powerVsDistance,
+          'icon': Icons.show_chart,
+          'color': const Color(0xFFE91E63),
+          'description': l10n.powerByFootPosition,
+          'route': '/chart',
+          'chartIndex': 4,
+        },
+        // {
+        //   'title': 'Trabajo Acumulado',
+        //   'icon': Icons.assessment,
+        //   'color': Color(0xFF00897B),
+        //   'description': 'Fatiga acumulativa',
+        //   'route': '/chart',
+        //   'chartIndex': 5,
+        // },
+        // {
+        //   'title': 'Métricas Resumidas',
+        //   'icon': Icons.dashboard,
+        //   'color': Color(0xFF5E35B1),
+        //   'description': 'Dashboard de KPIs',
+        //   'route': '/chart',
+        //   'chartIndex': 6,
+        // },
+      ];
 
   void _navigateToChart(int index) {
     Navigator.of(context).pushNamed(
@@ -87,9 +88,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final charts = _getCharts(l10n);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('DorsiPAD'),
+        title: Text(l10n.appTitle),
         elevation: 0,
         // actions: [
         //   PopupMenuButton(
@@ -126,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               // Encabezado con saludo
               Text(
-                '¡Hola, ${widget.userName}!',
+                l10n.hello(widget.userName),
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: const Color(0xFF2D6A4F),
@@ -134,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Sesión: ${widget.sessionName}',
+                l10n.session(widget.sessionName),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: const Color(0xFF666666),
                     ),
@@ -143,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // Título de sección
               Text(
-                'Gráficas Disponibles',
+                l10n.availableCharts,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: const Color(0xFF333333),
@@ -161,9 +165,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   mainAxisSpacing: 12,
                   childAspectRatio: 1,
                 ),
-                itemCount: _charts.length,
+                itemCount: charts.length,
                 itemBuilder: (context, index) {
-                  final chart = _charts[index];
+                  final chart = charts[index];
                   return ChartButton(
                     title: chart['title'],
                     description: chart['description'],
