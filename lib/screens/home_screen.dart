@@ -18,21 +18,24 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Map<String, dynamic>> _charts = [
     {
       'title': 'Distancia vs Tiempo',
-      'icon': Icons.show_chart,
+      'icon': Icons.trending_up,
+      'color': Color(0xFF2D6A4F),
       'description': 'Rango de movimiento',
       'route': '/chart',
       'chartIndex': 0,
     },
     {
       'title': 'Fuerza vs Tiempo',
-      'icon': Icons.trending_up,
+      'icon': Icons.fitness_center,
+      'color': Color(0xFF1565C0),
       'description': 'Evolución de la fuerza',
       'route': '/chart',
       'chartIndex': 1,
     },
     {
       'title': 'Repeticiones vs Tiempo',
-      'icon': Icons.trending_up,
+      'icon': Icons.repeat,
+      'color': Color(0xFF6A4C93),
       'description': 'Progreso de reps',
       'route': '/chart',
       'chartIndex': 2,
@@ -40,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
     {
       'title': 'Potencia',
       'icon': Icons.bolt,
+      'color': Color(0xFFF57C00),
       'description': 'Potencia del movimiento',
       'route': '/chart',
       'chartIndex': 3,
@@ -47,24 +51,27 @@ class _HomeScreenState extends State<HomeScreen> {
     {
       'title': 'Potencia vs Distancia',
       'icon': Icons.show_chart,
+      'color': Color(0xFFE91E63),
       'description': 'Potencia por posición del pie',
       'route': '/chart',
       'chartIndex': 4,
     },
-    {
-      'title': 'Trabajo Acumulado',
-      'icon': Icons.assessment,
-      'description': 'Fatiga acumulativa',
-      'route': '/chart',
-      'chartIndex': 5,
-    },
-    {
-      'title': 'Métricas Resumidas',
-      'icon': Icons.dashboard,
-      'description': 'Dashboard de KPIs',
-      'route': '/chart',
-      'chartIndex': 6,
-    },
+    // {
+    //   'title': 'Trabajo Acumulado',
+    //   'icon': Icons.assessment,
+    //   'color': Color(0xFF00897B),
+    //   'description': 'Fatiga acumulativa',
+    //   'route': '/chart',
+    //   'chartIndex': 5,
+    // },
+    // {
+    //   'title': 'Métricas Resumidas',
+    //   'icon': Icons.dashboard,
+    //   'color': Color(0xFF5E35B1),
+    //   'description': 'Dashboard de KPIs',
+    //   'route': '/chart',
+    //   'chartIndex': 6,
+    // },
   ];
 
   void _navigateToChart(int index) {
@@ -84,32 +91,32 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('DorsiPAD'),
         elevation: 0,
-        actions: [
-          PopupMenuButton(
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                child: const Text('Cargar archivo'),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Funcionalidad en desarrollo'),
-                    ),
-                  );
-                },
-              ),
-              PopupMenuItem(
-                child: const Text('Historial'),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Funcionalidad en desarrollo'),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-        ],
+        // actions: [
+        //   PopupMenuButton(
+        //     itemBuilder: (context) => [
+        //       PopupMenuItem(
+        //         child: const Text('Cargar archivo'),
+        //         onTap: () {
+        //           ScaffoldMessenger.of(context).showSnackBar(
+        //             const SnackBar(
+        //               content: Text('Funcionalidad en desarrollo'),
+        //             ),
+        //           );
+        //         },
+        //       ),
+        //       PopupMenuItem(
+        //         child: const Text('Historial'),
+        //         onTap: () {
+        //           ScaffoldMessenger.of(context).showSnackBar(
+        //             const SnackBar(
+        //               content: Text('Funcionalidad en desarrollo'),
+        //             ),
+        //           );
+        //         },
+        //       ),
+        //     ],
+        //   ),
+        // ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -161,6 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     title: chart['title'],
                     description: chart['description'],
                     icon: chart['icon'],
+                    color: chart['color'],
                     onTap: () => _navigateToChart(index),
                   );
                 },
@@ -177,6 +185,7 @@ class ChartButton extends StatelessWidget {
   final String title;
   final String description;
   final IconData icon;
+  final Color color;
   final VoidCallback onTap;
 
   const ChartButton({
@@ -184,6 +193,7 @@ class ChartButton extends StatelessWidget {
     required this.title,
     required this.description,
     required this.icon,
+    required this.color,
     required this.onTap,
   });
 
@@ -203,12 +213,12 @@ class ChartButton extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2D6A4F).withValues(alpha: 0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   icon,
-                  color: const Color(0xFF2D6A4F),
+                  color: color,
                   size: 28,
                 ),
               ),

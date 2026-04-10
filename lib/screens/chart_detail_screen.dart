@@ -60,18 +60,18 @@ class _ChartDetailScreenState extends State<ChartDetailScreen> {
       'yAxis': 'Potencia (W)',
       'xAxis': 'Distancia (m)',
     },
-    {
-      'title': 'Trabajo Acumulado',
-      'description': 'Trabajo total acumulado durante la sesión',
-      'yAxis': 'Trabajo (J)',
-      'xAxis': 'Tiempo (s)',
-    },
-    {
-      'title': 'Métricas Resumidas',
-      'description': 'Resumen de métricas clave del ejercicio',
-      'yAxis': 'Valor',
-      'xAxis': 'Métrica',
-    },
+    // {
+    //   'title': 'Trabajo Acumulado',
+    //   'description': 'Trabajo total acumulado durante la sesión',
+    //   'yAxis': 'Trabajo (J)',
+    //   'xAxis': 'Tiempo (s)',
+    // },
+    // {
+    //   'title': 'Métricas Resumidas',
+    //   'description': 'Resumen de métricas clave del ejercicio',
+    //   'yAxis': 'Valor',
+    //   'xAxis': 'Métrica',
+    // },
   ];
 
   @override

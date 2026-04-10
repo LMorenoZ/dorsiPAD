@@ -98,7 +98,7 @@ class _SplashScreenState extends State<SplashScreen>
                   const SizedBox(height: 12),
                   // Subtítulo
                   Text(
-                    'Análisis Biomecánico',
+                    'Smart Dorsiflexion Training',
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.white.withValues(alpha: 0.8),

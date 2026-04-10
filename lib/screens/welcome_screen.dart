@@ -9,13 +9,13 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   final _userNameController = TextEditingController();
-  final _sessionNameController = TextEditingController();
+  // final _sessionNameController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
     _userNameController.dispose();
-    _sessionNameController.dispose();
+    // _sessionNameController.dispose();
     super.dispose();
   }
 
@@ -26,7 +26,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         '/home',
         arguments: {
           'userName': _userNameController.text,
-          'sessionName': _sessionNameController.text,
+          'sessionName': 'Trial 1', // Sesión por defecto
         },
       );
     }
@@ -91,31 +91,31 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Campo: Nombre de sesión
-                Text(
-                  'Nombre de la sesión',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF333333),
-                      ),
-                ),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _sessionNameController,
-                  decoration: InputDecoration(
-                    hintText: 'Ej: Sesión 1 - Pie Derecho',
-                    prefixIcon: const Icon(Icons.edit_note_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Por favor ingresa el nombre de la sesión';
-                    }
-                    return null;
-                  },
-                ),
+                // Campo: Nombre de sesión (comentado - usar sesión por defecto)
+                // Text(
+                //   'Nombre de la sesión',
+                //   style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                //         fontWeight: FontWeight.w600,
+                //         color: const Color(0xFF333333),
+                //       ),
+                // ),
+                // const SizedBox(height: 8),
+                // TextFormField(
+                //   controller: _sessionNameController,
+                //   decoration: InputDecoration(
+                //     hintText: 'Ej: Sesión 1 - Pie Derecho',
+                //     prefixIcon: const Icon(Icons.edit_note_outlined),
+                //     border: OutlineInputBorder(
+                //       borderRadius: BorderRadius.circular(8),
+                //     ),
+                //   ),
+                //   validator: (value) {
+                //     if (value == null || value.isEmpty) {
+                //       return 'Por favor ingresa el nombre de la sesión';
+                //     }
+                //     return null;
+                //   },
+                // ),
                 const SizedBox(height: 48),
 
                 // Botón: Iniciar Sesión
